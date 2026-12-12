@@ -1,0 +1,7 @@
+method,radius
+gicp,0.4
+joint_grouped,0.4
+joint_map,0.2
+original,0.1
+vgicp,0.8
+xicp,0.1

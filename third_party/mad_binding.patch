@@ -1,0 +1,13 @@
+diff --git a/mad_icp/src/pybind/tools/mad_icp_wrapper.h b/mad_icp/src/pybind/tools/mad_icp_wrapper.h
+index 53b8cbc..fba2344 100644
+--- a/mad_icp/src/pybind/tools/mad_icp_wrapper.h
++++ b/mad_icp/src/pybind/tools/mad_icp_wrapper.h
+@@ -32,7 +32,7 @@
+ 
+ class MADicpWrapper {
+ public:
+-  MADicpWrapper(const int num_threads) : num_threads_(num_threads_) {
++  MADicpWrapper(const int num_threads) : num_threads_(num_threads) {
+     max_parallel_levels_ = static_cast<int>(std::log2(num_threads_));
+     omp_set_num_threads(num_threads_);
+   }

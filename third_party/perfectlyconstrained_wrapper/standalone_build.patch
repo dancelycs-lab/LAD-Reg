@@ -1,0 +1,80 @@
+diff --git a/libpointmatcher/CMakeLists.txt b/libpointmatcher/CMakeLists.txt
+index 9c1b676..1db9c50 100755
+--- a/libpointmatcher/CMakeLists.txt
++++ b/libpointmatcher/CMakeLists.txt
+@@ -76,7 +76,7 @@ file(GLOB_RECURSE POINTMATCHER_HEADERS "pointmatcher/*.h")
+ #	* cmake.
+ #	* ament (future).
+ # Regardless of the type chosen, the library 'libnabo' must be configured in the same way for the linker to suceed.
+-set(BUILD_TYPE "catkin")
++set(BUILD_TYPE "catkin" CACHE STRING "Build integration: catkin or cmake")
+ if (BUILD_TYPE STREQUAL "catkin")
+ 	include(CatkinBuild.cmake)
+ else()
+diff --git a/libpointmatcher/PureCMakeBuild.cmake b/libpointmatcher/PureCMakeBuild.cmake
+index de9b34f..8ed0d3b 100755
+--- a/libpointmatcher/PureCMakeBuild.cmake
++++ b/libpointmatcher/PureCMakeBuild.cmake
+@@ -108,6 +108,27 @@ install(FILES package.xml DESTINATION "share/${PROJECT_NAME}")
+ set(EXTERNAL_LIBS "")
+ set(EXTRA_DEPS "")
+ 
++# Standalone configuration requires Ceres, qpmad, and message_logger.
++# The following definitions provide the dependency wiring used by the
++# algorithm sources while preserving their numerical implementation and
++# public interfaces.
++find_package(Ceres REQUIRED)
++find_package(qpmad REQUIRED)
++set(MESSAGE_LOGGER_ROOT "" CACHE PATH "Path to the message_logger source tree")
++if(NOT MESSAGE_LOGGER_ROOT)
++  message(FATAL_ERROR "MESSAGE_LOGGER_ROOT is required for the standalone build")
++endif()
++set(MELO_USE_COUT ON)
++file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/generated/message_logger/log")
++configure_file(
++  "${MESSAGE_LOGGER_ROOT}/include/message_logger/log/log_messages_backend_config.hpp.in"
++  "${CMAKE_CURRENT_BINARY_DIR}/generated/message_logger/log/log_messages_backend_config.hpp"
++)
++list(APPEND POINTMATCHER_SRC
++  "${MESSAGE_LOGGER_ROOT}/src/time/Time.cpp"
++  "${MESSAGE_LOGGER_ROOT}/src/time/TimeStd.cpp"
++)
++
+ # compile local version of gtest and yaml-cpp
+ add_subdirectory(contrib)
+ 
+@@ -263,7 +284,7 @@ elseif (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+ 	endif()
+ endif ()
+ 
+-# enable C++11 support.
++# enable the C++17 support required by the algorithm sources.
+ if (CMAKE_VERSION VERSION_LESS "3.1")
+ 	if (MSVC)
+ 		message(FATAL_ERROR, "CMake version 3.1 or later is required to compiler ${PROJECT_NAME} with Microsoft Visual C++")
+@@ -274,7 +295,7 @@ if (CMAKE_VERSION VERSION_LESS "3.1")
+ 		set (CMAKE_CXX_FLAGS "-std=c++11 ${CMAKE_CXX_FLAGS}")
+ 	endif ()
+ else ()
+-	set (CMAKE_CXX_STANDARD 11)
++	set (CMAKE_CXX_STANDARD 17)
+ endif ()
+ 
+ # SOURCE
+@@ -312,11 +333,15 @@ endif(APPLE OR WIN32)
+ target_include_directories(pointmatcher PRIVATE ${CMAKE_SOURCE_DIR}/pointmatcher)
+ target_include_directories(pointmatcher PRIVATE ${CMAKE_SOURCE_DIR}/pointmatcher/DataPointsFilters)
+ target_include_directories(pointmatcher PRIVATE ${CMAKE_SOURCE_DIR}/pointmatcher/DataPointsFilters/utils)
++target_include_directories(pointmatcher PRIVATE
++  "${MESSAGE_LOGGER_ROOT}/include"
++  "${CMAKE_CURRENT_BINARY_DIR}/generated"
++)
+ 
+ # link all libraries to libpointmatcher
+ add_definitions(-Wall)
+ #target_link_libraries(pointmatcher ${yaml-cpp_LIBRARIES} ${libnabo_LIBRARIES})
+-target_link_libraries(pointmatcher ${EXTERNAL_LIBS})
++target_link_libraries(pointmatcher ${EXTERNAL_LIBS} Ceres::ceres qpmad::qpmad)
+ 
+ if(EXTRA_DEPS)
+ 	add_dependencies(pointmatcher ${EXTRA_DEPS})

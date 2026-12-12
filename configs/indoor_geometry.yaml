@@ -1,0 +1,37 @@
+voxel_size: 0.03
+min_range: 0.0
+max_range: 1000.0
+normal_knn: 20
+max_corr_distance: 0.1
+max_iterations: 30
+geometric_sigma_m: 0.003
+observability_low: 0.005
+observability_high: 0.05
+rotation_prior_trust_rms_deg: 5.0
+modes:
+  wheel:
+    prior_rotation_std_deg:
+    - 0.15
+    - 0.15
+    - 0.2
+    prior_translation_std_m:
+    - 0.03
+    - 0.02
+    - 0.015
+  biped:
+    prior_rotation_std_deg:
+    - 0.8
+    - 0.8
+    - 0.8
+    prior_translation_std_m:
+    - 0.08
+    - 0.08
+    - 0.06
+plane_consensus:
+  distance_threshold_voxel_fraction: 0.2
+  min_support_fraction: 0.1
+  min_points: 30
+  min_total_coverage: 0.5
+  max_planes: 8
+  ransac_iterations: 300
+  ransac_seed: 20260923

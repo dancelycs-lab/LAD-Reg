@@ -1,0 +1,12 @@
+diff --git a/cpp/genz_icp/metrics/Metrics.cpp b/cpp/genz_icp/metrics/Metrics.cpp
+index 30e941f..872a966 100644
+--- a/cpp/genz_icp/metrics/Metrics.cpp
++++ b/cpp/genz_icp/metrics/Metrics.cpp
+@@ -25,6 +25,7 @@
+ #include <Eigen/Core>
+ #include <algorithm>
+ #include <cassert>
++#include <cstdint>
+ #include <cmath>
+ #include <tuple>
+ #include <vector>
